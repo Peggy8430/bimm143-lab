@@ -7,7 +7,7 @@ My classwork [BIMM143 at UC San Diego](https://bioboot.github.io/bimm143_F26/)
 
 -Class 06: [R functions](Class06/class6.html)
 
--Class 07: [Introduction to machine learning for Bioinformatics 1](Class7/Class%207/Class-7_for_PDF.html)
+-Class 07: [Introduction to machine learning for Bioinformatics 1](Class%207/Class-7_for_PDF.html)
 
--Class 08: [Unsupervised learning mini-project](Class8/Class%208/class-8_final.htm)
+-Class 08: [Unsupervised learning mini-project](Class%208/class-8_final.html)
 
