@@ -1,0 +1,272 @@
+---
+title: "Class10-Candy project"
+author: "Pegah Hemmati"
+output: pdf_document
+---
+
+```{r}
+candy_file <- "candy-data.csv"
+```
+
+```{r}
+candy <-read.csv ("candy-data.csv",row.names=1)
+head(candy)
+```
+
+2.1
+
+> Q1. How many different candy types are in this dataset?
+
+```{r}
+nrow(candy)
+```
+
+> Q2. How many fruity candy types are in the dataset?
+
+```{r}
+sum(candy$fruity)
+```
+
+> Q3 What is your favorite candy (other than Twix) in the dataset and what is it’s winpercent value?
+
+```{r}
+candy["Air Heads", ]$winpercent
+```
+
+> Q4. What is the winpercent value for “Kit Kat”?
+
+```{r}
+candy["Kit Kat", ]$winpercent
+```
+
+> Q5. What is the winpercent value for “Tootsie Roll Snack Bars”?
+
+```{r}
+candy["Tootsie Roll Snack Bars", ]$winpercent
+```
+
+```{r}
+skimr::skim(candy)
+```
+
+```{r}
+library("skimr")
+skim(candy)
+```
+
+> Q6. Is there any variable/column that looks to be on a different scale to the majority of the other columns in the dataset?
+
+The winpercent column because it uses values from zero to one hundred.
+
+> Q7. What do you think a zero and one represent for the candy\$chocolate column?
+
+zero represents that the candy does not contain chocolate and one represents it does contain chocolate.
+
+> Q8. Plot a histogram of winpercent values using both base R and ggplot2.
+
+```{r}
+hist(candy$winpercent)
+library(ggplot2)
+ggplot(candy,aes(x=winpercent))+
+  geom_histogram()
+
+```
+>Q9. Is the distribution of winpercent values symmetrical?
+
+No, the distribution is skewed to the right.
+
+> Q10 Is the center of the distribution above or below 50%?
+
+Below 50%
+
+```{r}
+mean(candy$winpercent)
+summary(candy$winpercent)
+
+```
+
+> Q11 On average is chocolate candy higher or lower ranked than fruit candy?
+
+Chocolate candy is ranked higher than fruit candy.
+
+```{r}
+candy$chocolate
+```
+
+```{r}
+chocolate <- candy$winpercent[as.logical(candy$chocolate)]
+
+fruity <- candy$winpercent[as.logical(candy$fruity)]
+mean(chocolate)
+mean(fruity)
+```
+
+> Q12 Is this difference statistically significant?
+
+Yes, because the p-value is below 0.05.
+
+```{r}
+t.test(chocolate, fruity)
+```
+
+> Q13. What are the five least liked candy types in this set?
+
+Nik L Nip, Boston Baked Beans, Chiclets, Super Bubble, and Jaw busters.
+
+
+```{r}
+head(candy[order(candy$winpercent),], n=5)
+```
+
+> Q14. What are the top 5 all time favorite candy types out of this set?
+
+Reese's Peanut Butter, Reese's Miniatures, Twix, Kit Kat and snickers.
+
+```{r}
+head(candy[order(candy$winpercent, decreasing=TRUE), ], n=5)
+```
+
+
+##Overall candy Rankings
+
+```{r}
+my_cols=rep("black",nrow(candy))
+my_cols[as.logical(candy$chocolate)]="chocolate"
+
+my_cols[as.logical(candy$bar)]="brown"
+
+
+my_cols[as.logical(candy$fruity)]="red"
+my_cols
+
+
+```
+
+>Q15. Make a first barplot of candy ranking based on winpercent values.
+
+```{r}
+library(ggplot2)
+ggplot(candy) +
+  aes(winpercent, rownames(candy)) +
+  geom_col()
+```
+
+>Q16. This is quite ugly, use the reorder() function to get the bars sorted by winpercent?
+
+```{r}
+ggplot(candy) +
+  aes(winpercent, reorder(rownames(candy), winpercent)) +
+  geom_col(fill=my_cols)
+```
+
+>Q17. What is the worst ranked chocolate candy?
+
+Sixlets
+
+```{r}
+head(candy[candy$chocolate==1,][order(candy$winpercent[candy$chocolate==1]), ],1)
+```
+
+>Q18. What is the best ranked fruity candy?
+
+Starburst
+
+```{r}
+head(candy[candy$fruity==1,][order(candy$winpercent[candy$fruity==1], decreasing=TRUE), ],1)
+```
+
+##Taking a look at pricepercent
+
+>Q19. Which candy type is the highest ranked in terms of winpercent for the least money - i.e. offers the most bang for your buck?
+
+Reese's miniatures
+
+```{r}
+ggplot(candy) +
+  aes(winpercent,pricepercent, label=rownames(candy)) +
+  geom_point(col=my_cols)+
+  geom_text()
+```
+
+```{r}
+library(ggrepel)
+
+ggplot(candy) +
+  aes(winpercent,pricepercent, label=rownames(candy)) +
+  geom_point(col=my_cols)+
+  geom_text_repel(col=my_cols)
+```
+
+>Q20. What are the top 5 most expensive candy types in the dataset and of these which is the least popular?
+
+Nik L Nip, Nestle Smarties, Ring pop, Hershey's Krackel, Hershey's Milk chocolate
+
+```{r}
+ord<- order(candy$pricepercent,decreasing=TRUE)
+head(candy[ord,c(11,12)],n=5)
+```
+
+##Exploring the correlation structure
+
+>Q22. Examining this plot what two variables are anti-correlated (i.e. have minus values)?
+
+chocolate and fruity.
+
+```{r}
+cij <- cor(candy)
+```
+
+```{r}
+library(corrplot)
+corrplot(cij)
+```
+>Q23. Use your corrplot result to make a prediction: which variables do you expect will have the largest contributions (i.e. loadings) to PC1 (i.e., drive the most separation between candies along the first principal component)?
+
+Chocolate, fruity, and bar will have the largest contributions tp PC1 because they show strong correlations with other variables.
+
+
+##Principal Component Analysis
+
+>Q24. Complete the code to generate the loadings plot above. What original variables are picked up strongly by PC1 in the positive direction? Do these make sense to you? Where did you see this relationship highlighted previously?
+
+Fruity, pluribus, and hard have the strongest positive contributions to PC1. Yes, thinks makes sense because fruity and chocolate nadies are negatively correlated.
+
+```{r}
+ggplot(pca$rotation) +
+  aes(PC1, rownames(pca$rotation))+
+  geom_col()
+```
+
+
+>Q25. Based on your exploratory analysis, correlation findings, and PCA results, what combination of characteristics appears to make a “winning” candy? How do these different analyses (visualization, correlation, PCA) support or complement each other in reaching this conclusion?
+
+Chocolate candies, especially bars, seem to be the most popular. This is supported by the ranks and correlations, and PCA demonstrates the difference between chocolate and fruity candy.
+
+
+
+Extra:
+
+```{r}
+pca<- prcomp(candy,scale=T)
+summary(pca)
+```
+
+```{r}
+my_cols[as.logical(candy$fruity)]="pink"
+ggplot(pca$x) +
+  aes(PC1,PC2)+
+geom_point(col=my_cols)
+geom_text_repel(col=my_cols)
+```
+
+
+
+
+
+
+
+
+
+
+
+
